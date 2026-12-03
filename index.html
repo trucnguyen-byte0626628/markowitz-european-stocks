@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markowitz Portfolio Optimization on European Stocks</title>
+<style>
+  body { font-family: Georgia, serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #222; }
+  h1, h2 { font-family: Helvetica, Arial, sans-serif; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  embed { width: 100%; height: 480px; border: 1px solid #ddd; }
+  .note { background: #f6f6f6; padding: 0.8rem 1rem; border-left: 4px solid #999; }
+</style>
+</head>
+<body>
+<h1>Markowitz Portfolio Optimization on European Stocks</h1>
+<p>Advanced Math project, Vrije Universiteit Brussel.</p>
+
+<h2>Question</h2>
+<p>What does an optimal Markowitz portfolio of 12 European stocks look like, and does it stay
+efficient out-of-sample compared with a simple equal-weight (1/N) portfolio?</p>
+
+<h2>Data and method</h2>
+<p>Daily adjusted prices (2019 to 2026) for 12 euro-denominated stocks, downloaded with yfinance.
+I computed daily log returns, annualised the mean (×252) and the covariance matrix, then ran
+three analyses in Python: (1) eigendecomposition of the covariance matrix, (2) constrained
+mean-variance optimisation with the efficient frontier, (3) an out-of-sample test with a 70/30
+chronological split.</p>
+
+<h2>1. One common factor drives risk</h2>
+<p>The first principal component explains 42.7% of total variance and every stock loads on it with
+the same sign: a European market factor that diversification cannot remove. Airbus, ASML and
+Siemens load most strongly; Sanofi and UCB (defensive pharma) load least.</p>
+<embed src="figures/correlation_heatmap.pdf" type="application/pdf">
+<p><a href="figures/correlation_heatmap.pdf">Open correlation heatmap (PDF)</a></p>
+<embed src="figures/scree_plot.pdf" type="application/pdf">
+<p><a href="figures/scree_plot.pdf">Open scree plot (PDF)</a></p>
+
+<h2>2. The efficient frontier</h2>
+<p>Combining stocks gives lower volatility than any single stock, and the equal-weight portfolio
+sits below the frontier. In-sample, though, the maximum-Sharpe portfolio is extreme: trained on
+2019 to mid-2024 data it puts 64% of the money in ASML.</p>
+<embed src="figures/efficient_frontier.pdf" type="application/pdf">
+<p><a href="figures/efficient_frontier.pdf">Open efficient frontier (PDF)</a></p>
+
+<h2>3. Out-of-sample test</h2>
+<p>Weights were optimised on 2019-01-02 to 2024-06-21 and evaluated on 2024-06-24 to 2026-10-30.</p>
+<table>
+<tr><th>Portfolio</th><th>Return</th><th>Volatility</th><th>Sharpe</th></tr>
+<tr><td>Max Sharpe</td><td>25.3%</td><td>30.1%</td><td>0.77</td></tr>
+<tr><td>Min variance</td><td>15.1%</td><td>16.0%</td><td>0.82</td></tr>
+<tr><td>Equal weight (1/N)</td><td>16.4%</td><td>15.2%</td><td>0.95</td></tr>
+</table>
+<embed src="figures/out_of_sample.pdf" type="application/pdf">
+<p><a href="figures/out_of_sample.pdf">Open out-of-sample chart (PDF)</a></p>
+
+<h2>Interpretation</h2>
+<p>The max-Sharpe portfolio looked best in-sample (Sharpe 1.01) but fell to 0.77 out-of-sample,
+while 1/N did not deteriorate. Expected returns estimated from a few years of data are noisy,
+and the optimiser amplifies that error by concentrating on the stock with the highest estimate.
+Minimum variance avoids expected returns altogether and was more stable, but still did not beat 1/N.</p>
+
+<div class="note"><strong>Limitations.</strong> Risk-free rate 2%, long-only, no transaction costs,
+one train/test split with about 2.3 years of test data, so the Sharpe differences are not
+statistically conclusive. The test period was also favourable to European equities.</div>
+
+<p><a href="https://github.com/trucnguyen-byte0626628/markowitz-european-stocks">Source code on GitHub</a></p>
+</body>
+</html>
